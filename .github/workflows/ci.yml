@@ -17,7 +17,7 @@ jobs:
         # The peer range floor (1.2.0) and the latest release. The dev dependency is the latest.
         emdash: ["1.2.0", "1.6.0"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           # Exact: the dev toolchain (Astro 7.4) requires Node >= 22.23.4. node:sqlite needs 22.5+.
