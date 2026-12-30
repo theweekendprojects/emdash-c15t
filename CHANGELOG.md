@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Releases are now published from GitHub Actions with npm trusted publishing, so the package carries a provenance
+  statement. No code changes.
+
 ## 0.3.1
 - **Google Consent Mode defaults are sent before any choice.** When a Google service is configured, the page now
   sets the Consent Mode v2 defaults to `denied` in `<head>` before any Google tag could run. The Google tag itself
