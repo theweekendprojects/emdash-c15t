@@ -118,4 +118,21 @@ test serves the real runtime output and the real bundle, and intercepts vendor r
 2. `npm pack --dry-run`: 29 files, including `THIRD_PARTY_LICENSES.md`, no `*.selfcheck.ts`, no `tests/`.
 3. `npm audit --omit=dev` is clean. Dev findings are acceptable only when they are dev tooling and fixed upstream.
 4. Bump `version` in `package.json` and the changelog heading together.
-5. `npm publish` (needs the maintainer's npm login). Then deprecate old `emdash-privacy` versions.
+5. Push the tag: `npm version patch && git push --follow-tags` (or create a GitHub release with tag `vX.Y.Z`).
+   `.github/workflows/publish.yml` publishes it (see "Publishing to npm" below). Then deprecate old `emdash-privacy` versions.
+
+## Publishing to npm (trusted publishing, no token)
+
+- Publishing runs ONLY in GitHub Actions: `.github/workflows/publish.yml`, triggered by pushing a `v*` tag. A GitHub
+  release with a new tag counts, since creating it pushes the tag. No npm token exists anywhere; npm trusts this
+  workflow through OIDC (npmjs.com, package Settings, Trusted Publisher: `theweekendprojects/emdash-c15t`,
+  `publish.yml`, "Allow npm publish" on). Set up 2026-12-30.
+- The tag must equal `v` + `package.json` `version`, and that version bump must already be on `main`, or the job fails
+  before publishing. `npm version patch && git push --follow-tags` does all of it at once.
+- The job uses Node 24 on purpose: trusted publishing needs npm >= 11.5.1 and Node 22 ships npm 10, which fails with a
+  misleading `404 Not Found - PUT`. Do not drop it to Node 22.
+- The workflow filename, repo name and `repository.url` in `package.json` must match the npm config exactly. Renaming
+  `publish.yml` or the repo breaks publishing until the trusted publisher is deleted and re-added on npmjs.com.
+- A new or re-added trusted publisher expires if its first publish does not succeed within 2 days.
+- Publishing by hand from a PC still works: `npm login` (browser + security key; the account uses security keys, so
+  there is no OTP code), then `npm publish`. Prefer the workflow, which adds provenance.
